@@ -2,3 +2,5 @@
 .config/iterm2
 .config/opencode/node_modules
 .config/opencode/.gitignore
+.config/opencode/service.json
+.config/opencode/package-lock.json

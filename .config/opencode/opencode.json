@@ -36,6 +36,20 @@
     "posthog": {
       "type": "remote",
       "url": "https://mcp.posthog.com/mcp"
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/Users/nickweaver/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/Users/nickweaver",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
     }
   },
   "agent": {
