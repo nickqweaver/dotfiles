@@ -1,28 +1,12 @@
 return {
-	"nvim-treesitter/nvim-treesitter",
-	branch = "master",
-	event = { "BufReadPre", "BufNewFile" },
-	build = ":TSUpdate",
-	dependencies = {
-		"windwp/nvim-ts-autotag",
-	},
-	config = function()
-		-- import nvim-treesitter plugin
-		local treesitter = require("nvim-treesitter.configs")
-
-		-- configure treesitter
-		treesitter.setup({ -- enable syntax highlighting
-			highlight = {
-				enable = true,
-			},
-			-- enable indentation
-			indent = { enable = true },
-			-- enable autotagging (w/ nvim-ts-autotag plugin)
-			autotag = {
-				enable = true,
-			},
-			-- ensure these language parsers are installed
-			ensure_installed = {
+	{
+		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
+		lazy = false, -- main does not support lazy-loading
+		build = ":TSUpdate",
+		config = function()
+			-- no-op for parsers that are already installed
+			require("nvim-treesitter").install({
 				"elixir",
 				"heex",
 				"eex",
@@ -51,16 +35,28 @@ return {
 				"gomod",
 				"gosum",
 				"gowork",
-			},
-			incremental_selection = {
-				enable = true,
-				keymaps = {
-					init_selection = "<C-space>",
-					node_incremental = "<C-space>",
-					scope_incremental = false,
-					node_decremental = "<bs>",
-				},
-			},
-		})
-	end,
+			})
+
+			-- highlighting and indentation for any filetype that has a parser
+			vim.api.nvim_create_autocmd("FileType", {
+				group = vim.api.nvim_create_augroup("weave_treesitter", { clear = true }),
+				callback = function(args)
+					if pcall(vim.treesitter.start, args.buf) then
+						vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+					end
+				end,
+			})
+
+			-- incremental selection, built on Neovim's an/in visual-mode defaults
+			local keymap = vim.keymap
+			keymap.set("n", "<C-space>", "van", { remap = true, desc = "Start treesitter selection" })
+			keymap.set("x", "<C-space>", "an", { remap = true, desc = "Expand treesitter selection" })
+			keymap.set("x", "<bs>", "in", { remap = true, desc = "Shrink treesitter selection" })
+		end,
+	},
+	{
+		"windwp/nvim-ts-autotag",
+		event = { "BufReadPre", "BufNewFile" },
+		opts = {},
+	},
 }

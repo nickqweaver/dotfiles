@@ -48,6 +48,7 @@ dotfiles config --local status.showUntrackedFiles no
 
 **Neovim:**
 ```bash
+brew install tree-sitter-cli   # nvim-treesitter compiles parsers locally (needs a C compiler too)
 nvim --headless -c "Lazy install" -c "qa"
 # Then open nvim and run :Mason to install LSP servers
 ```
